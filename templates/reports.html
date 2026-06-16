@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics Center | Smart Inventory Management System{% endblock %}
+
+{% block content %}
+<section class="page-header compact-header">
+    <div>
+        <p class="eyebrow">Inventory Analytics</p>
+        <h1>Reports & Analytics Center</h1>
+        <p class="muted">Export operational CSV reports for purchasing, stock control, supplier review, and inventory valuation.</p>
+    </div>
+</section>
+
+<section class="report-grid analytics-grid">
+    {% for report in report_cards %}
+    <article class="report-card analytics-card">
+        <div class="report-card-head">
+            <div>
+                <div class="format-badges">
+                    <span class="report-badge">CSV</span>
+                    <span class="report-badge excel-badge">XLSX</span>
+                </div>
+                <h2>{{ report.title }}</h2>
+            </div>
+        </div>
+        <p>{{ report.description }}</p>
+        <dl class="report-meta">
+            <div><dt>Last generated</dt><dd>{{ report.generated }}</dd></div>
+            <div><dt>Records</dt><dd>{{ report.records }}</dd></div>
+        </dl>
+        <div class="report-actions">
+            <button class="btn secondary" type="button" onclick="previewReport('{{ report.title }}', '{{ report.description }}', '{{ report.records }}')">Preview</button>
+            <a class="btn primary" href="{{ url_for('export_report', filename=report.filename) }}">Download CSV</a>
+            <a class="btn excel" href="{{ url_for('export_report_xlsx', report_key=report.key) }}">Download Excel</a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+<div class="modal" id="reportPreviewModal" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeReportPreview()"></div>
+    <article class="modal-panel small-modal">
+        <div class="modal-header">
+            <div>
+                <p class="eyebrow">Report Preview</p>
+                <h2 id="previewTitle">Report</h2>
+            </div>
+            <button class="modal-close" type="button" onclick="closeReportPreview()">x</button>
+        </div>
+        <p class="muted" id="previewDescription"></p>
+        <div class="preview-stat">
+            <span>Current record count</span>
+            <strong id="previewRecords">0</strong>
+        </div>
+        <div class="modal-actions">
+            <button class="btn secondary" type="button" onclick="closeReportPreview()">Close</button>
+        </div>
+    </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewReport(title, description, records) {
+    document.getElementById("previewTitle").textContent = title;
+    document.getElementById("previewDescription").textContent = description;
+    document.getElementById("previewRecords").textContent = records;
+    document.getElementById("reportPreviewModal").classList.add("open");
+}
+
+function closeReportPreview() {
+    document.getElementById("reportPreviewModal").classList.remove("open");
+}
+</script>
+{% endblock %}

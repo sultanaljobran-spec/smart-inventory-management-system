@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Smart Inventory Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">OPERATIONS DASHBOARD</p>
+        <h1>Inventory Command Center</h1>
+        <p class="muted">Track stock health, supplier coverage, product value, and recent movement activity.</p>
+    </div>
+</section>
+
+<form class="filter-bar" method="get" action="{{ url_for('dashboard') }}">
+    <label>
+        Category
+        <select name="category_id">
+            <option value="">All categories</option>
+            {% for category in categories %}
+                <option value="{{ category.category_id }}" {{ 'selected' if selected_category|string == category.category_id|string else '' }}>
+                    {{ category.category_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Supplier
+        <select name="supplier_id">
+            <option value="">All suppliers</option>
+            {% for supplier in suppliers %}
+                <option value="{{ supplier.supplier_id }}" {{ 'selected' if selected_supplier|string == supplier.supplier_id|string else '' }}>
+                    {{ supplier.supplier_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Transaction Type
+        <select name="transaction_type">
+            <option value="">All movement</option>
+            {% for type in ["IN", "OUT", "ADJUSTMENT"] %}
+                <option value="{{ type }}" {{ 'selected' if selected_type == type else '' }}>{{ type }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button class="btn primary" type="submit">Apply Filters</button>
+</form>
+
+<section class="kpi-grid">
+    <article class="kpi-card accent-blue">
+        <div class="kpi-topline">
+            <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5L4 7.5Z"/><path d="M4 12l8 4.5L20 12"/><path d="M4 16.5 12 21l8-4.5"/></svg>
+            </span>
+            <span class="kpi-label">Total Products</span>
+        </div>
+        <strong id="kpiProducts">0</strong>
+        <p>Active SKUs tracked</p>
+    </article>
+    <article class="kpi-card accent-teal">
+        <div class="kpi-topline">
+            <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="kpi-label">Total Suppliers</span>
+        </div>
+        <strong id="kpiSuppliers">0</strong>
+        <p>Vendor relationships</p>
+    </article>
+    <article class="kpi-card accent-orange">
+        <div class="kpi-topline">
+            <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="kpi-label">Total Stock Value</span>
+        </div>
+        <strong id="kpiValue">SAR 0</strong>
+        <p>Retail inventory value</p>
+    </article>
+    <article class="kpi-card accent-red">
+        <div class="kpi-topline">
+            <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </span>
+            <span class="kpi-label">Low Stock Items</span>
+        </div>
+        <strong id="kpiLowStock">0</strong>
+        <p>Need reorder review</p>
+    </article>
+    <article class="kpi-card accent-blue">
+        <div class="kpi-topline">
+            <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+            </span>
+            <span class="kpi-label">Monthly Stock Movements</span>
+        </div>
+        <strong id="kpiMovements">0</strong>
+        <p>Units moved in period</p>
+    </article>
+</section>
+
+<section class="chart-grid">
+    <article class="panel"><h2>Stock by Category</h2><canvas id="stockByCategory"></canvas></article>
+    <article class="panel"><h2>Inventory Value by Category</h2><canvas id="valueByCategory"></canvas></article>
+    <article class="panel"><h2>Top Products by Stock Value</h2><canvas id="topProductsValue"></canvas></article>
+    <article class="panel wide"><h2>Monthly Stock In vs Stock Out</h2><canvas id="monthlyMovement"></canvas></article>
+    <article class="panel"><h2>Supplier Product Count</h2><canvas id="supplierProductCount"></canvas></article>
+</section>
+
+<section class="table-grid">
+    <article class="panel">
+        <h2>Low Stock Alert Table</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>SKU</th><th>Product</th><th>Stock</th><th>Reorder</th></tr></thead>
+                <tbody id="lowStockTable"></tbody>
+            </table>
+        </div>
+    </article>
+    <article class="panel">
+        <h2>Recent Stock Transactions</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th></tr></thead>
+                <tbody id="recentTransactionsTable"></tbody>
+            </table>
+        </div>
+    </article>
+    <article class="panel">
+        <h2>Top Products by Value</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>SKU</th><th>Product</th><th>Stock Value</th></tr></thead>
+                <tbody id="topProductsTable"></tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

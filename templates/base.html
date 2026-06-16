@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Smart Inventory Management System{% endblock %}</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{{ url_for('dashboard') }}">
+            <div class="brand-mark">SI</div>
+            <div>
+                <strong>Smart Inventory</strong>
+                <span>Management System</span>
+            </div>
+            </a>
+            <nav class="nav" aria-label="Primary navigation">
+                <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+                <a href="{{ url_for('products') }}" class="{{ 'active' if request.endpoint == 'products' else '' }}">Products</a>
+                <a href="{{ url_for('suppliers') }}" class="{{ 'active' if request.endpoint == 'suppliers' else '' }}">Suppliers</a>
+                <a href="{{ url_for('transactions') }}" class="{{ 'active' if request.endpoint == 'transactions' else '' }}">Transactions</a>
+                <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint == 'reports' else '' }}">Reports</a>
+            </nav>
+            <div class="topbar-actions">
+                <button class="btn secondary compact" id="globalRefresh" type="button">Refresh Data</button>
+                <a class="btn primary compact" href="{{ url_for('reports') }}">Export Reports</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="content-shell">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+        document.getElementById("globalRefresh")?.addEventListener("click", () => {
+            if (typeof window.refreshDashboard === "function") {
+                window.refreshDashboard();
+            } else {
+                window.location.reload();
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

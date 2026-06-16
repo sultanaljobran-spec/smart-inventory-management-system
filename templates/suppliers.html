@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Suppliers | Smart Inventory Management System{% endblock %}
+
+{% block content %}
+<section class="page-header compact-header">
+    <div>
+        <p class="eyebrow">Supplier Management</p>
+        <h1>Suppliers Directory</h1>
+        <p class="muted">Manage supplier contacts, active status, and product coverage.</p>
+    </div>
+</section>
+
+<section class="summary-grid">
+    <article class="summary-card accent-blue"><span>Total Suppliers</span><strong>{{ summary.total_suppliers or 0 }}</strong><p>Registered vendors</p></article>
+    <article class="summary-card accent-teal"><span>Active Suppliers</span><strong>{{ summary.active_suppliers or 0 }}</strong><p>Available partners</p></article>
+    <article class="summary-card accent-red"><span>Inactive Suppliers</span><strong>{{ summary.inactive_suppliers or 0 }}</strong><p>Paused relationships</p></article>
+    <article class="summary-card accent-orange"><span>Supplier Coverage</span><strong>{{ supplier_coverage }}%</strong><p>Suppliers linked to products</p></article>
+</section>
+
+<section class="panel management-panel">
+    <div class="management-toolbar">
+        <form class="toolbar-form" method="get">
+            <input name="search" value="{{ search }}" placeholder="Search suppliers">
+            <select name="status">
+                <option value="">All statuses</option>
+                <option value="Active" {{ 'selected' if selected_status == 'Active' else '' }}>Active</option>
+                <option value="Inactive" {{ 'selected' if selected_status == 'Inactive' else '' }}>Inactive</option>
+            </select>
+            <button class="btn secondary" type="submit">Filter</button>
+        </form>
+        <button class="btn primary" type="button" onclick="openSupplierModal()">Add Supplier</button>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Supplier</th><th>Contact</th><th>Email</th><th>Phone</th><th>City</th><th>Products</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                {% for supplier in suppliers %}
+                <tr>
+                    <td>{{ supplier.supplier_name }}</td>
+                    <td>{{ supplier.contact_person }}</td>
+                    <td>{{ supplier.email }}</td>
+                    <td>{{ supplier.phone }}</td>
+                    <td>{{ supplier.city }}</td>
+                    <td>{{ supplier.product_count }}</td>
+                    <td><span class="status {{ supplier.status|lower }}">{{ supplier.status }}</span></td>
+                    <td class="row-actions">
+                        <button class="link-button" type="button" data-supplier='{{ dict(supplier)|tojson }}' onclick="editSupplier(this)">Edit</button>
+                        <form method="post" action="{{ url_for('delete_supplier', supplier_id=supplier.supplier_id) }}" onsubmit="return confirm('Delete this supplier?')">
+                            <button class="link-button danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td class="empty-cell" colspan="8">No suppliers match the selected filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal" id="supplierModal" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeSupplierModal()"></div>
+    <article class="modal-panel">
+        <div class="modal-header">
+            <div>
+                <p class="eyebrow">Supplier Record</p>
+                <h2 id="supplierFormTitle">Add Supplier</h2>
+            </div>
+            <button class="modal-close" type="button" onclick="closeSupplierModal()">×</button>
+        </div>
+        <form method="post" class="stacked-form" id="supplierForm">
+            <input type="hidden" name="action" value="add" id="supplierAction">
+            <input type="hidden" name="supplier_id" id="supplierId">
+            <label>Supplier Name<input required name="supplier_name" id="supplierName"></label>
+            <label>Contact Person<input name="contact_person" id="contactPerson"></label>
+            <label>Email<input type="email" name="email" id="email"></label>
+            <div class="form-pair">
+                <label>Phone<input name="phone" id="phone"></label>
+                <label>City<input name="city" id="city"></label>
+            </div>
+            <label>Status
+                <select name="status" id="supplierStatus">
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </label>
+            <div class="modal-actions">
+                <button class="btn secondary" type="button" onclick="closeSupplierModal()">Cancel</button>
+                <button class="btn primary" type="submit">Save Supplier</button>
+            </div>
+        </form>
+    </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openSupplierModal() {
+    resetSupplierForm();
+    document.getElementById("supplierModal").classList.add("open");
+}
+
+function closeSupplierModal() {
+    document.getElementById("supplierModal").classList.remove("open");
+}
+
+function editSupplier(button) {
+    const supplier = JSON.parse(button.dataset.supplier);
+    document.getElementById("supplierFormTitle").textContent = "Edit Supplier";
+    document.getElementById("supplierAction").value = "edit";
+    document.getElementById("supplierId").value = supplier.supplier_id;
+    document.getElementById("supplierName").value = supplier.supplier_name;
+    document.getElementById("contactPerson").value = supplier.contact_person || "";
+    document.getElementById("email").value = supplier.email || "";
+    document.getElementById("phone").value = supplier.phone || "";
+    document.getElementById("city").value = supplier.city || "";
+    document.getElementById("supplierStatus").value = supplier.status;
+    document.getElementById("supplierModal").classList.add("open");
+}
+
+function resetSupplierForm() {
+    document.getElementById("supplierForm").reset();
+    document.getElementById("supplierFormTitle").textContent = "Add Supplier";
+    document.getElementById("supplierAction").value = "add";
+    document.getElementById("supplierId").value = "";
+}
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Transactions | Smart Inventory Management System{% endblock %}
+
+{% block content %}
+<section class="page-header compact-header">
+    <div>
+        <p class="eyebrow">Stock Movement</p>
+        <h1>Stock Transactions</h1>
+        <p class="muted">Record stock in, stock out, and adjustments while keeping inventory balances current.</p>
+    </div>
+</section>
+
+<section class="summary-grid">
+    <article class="summary-card accent-blue"><span>Total Transactions</span><strong>{{ summary.total_transactions or 0 }}</strong><p>Movement records</p></article>
+    <article class="summary-card accent-teal"><span>Stock In</span><strong>{{ summary.stock_in or 0 }}</strong><p>Units received</p></article>
+    <article class="summary-card accent-red"><span>Stock Out</span><strong>{{ summary.stock_out or 0 }}</strong><p>Units issued</p></article>
+    <article class="summary-card accent-orange"><span>Adjustments</span><strong>{{ summary.adjustments or 0 }}</strong><p>Cycle count variance</p></article>
+</section>
+
+<section class="panel management-panel">
+    <div class="management-toolbar">
+        <form class="toolbar-form" method="get">
+            <input name="search" value="{{ search }}" placeholder="Search transactions">
+            <select name="transaction_type">
+                <option value="">All types</option>
+                {% for type in ["IN", "OUT", "ADJUSTMENT"] %}
+                    <option value="{{ type }}" {{ 'selected' if selected_type == type else '' }}>{{ type }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn secondary" type="submit">Filter</button>
+        </form>
+        <button class="btn primary" type="button" onclick="openTransactionModal()">Add Transaction</button>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Date</th><th>SKU</th><th>Product</th><th>Type</th><th>Qty</th><th>Note</th><th>Created By</th></tr></thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td>{{ tx.transaction_date }}</td>
+                    <td>{{ tx.sku }}</td>
+                    <td>{{ tx.product_name }}</td>
+                    <td><span class="tx {{ tx.transaction_type|lower }}">{{ tx.transaction_type }}</span></td>
+                    <td>{{ tx.quantity }}</td>
+                    <td>{{ tx.reference_note }}</td>
+                    <td>{{ tx.created_by }}</td>
+                </tr>
+                {% else %}
+                <tr><td class="empty-cell" colspan="7">No transactions match the selected filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal" id="transactionModal" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeTransactionModal()"></div>
+    <article class="modal-panel">
+        <div class="modal-header">
+            <div>
+                <p class="eyebrow">Stock Movement</p>
+                <h2>Add Transaction</h2>
+            </div>
+            <button class="modal-close" type="button" onclick="closeTransactionModal()">×</button>
+        </div>
+        <form method="post" class="stacked-form">
+            <label>Product
+                <select required name="product_id">
+                    {% for product in products %}
+                        <option value="{{ product.product_id }}">{{ product.sku }} - {{ product.product_name }} (Stock: {{ product.current_stock }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="form-pair">
+                <label>Transaction Type
+                    <select required name="transaction_type">
+                        <option>IN</option>
+                        <option>OUT</option>
+                        <option>ADJUSTMENT</option>
+                    </select>
+                </label>
+                <label>Quantity<input required type="number" name="quantity" placeholder="Use negative for reducing adjustments"></label>
+            </div>
+            <label>Transaction Date<input required type="datetime-local" name="transaction_date"></label>
+            <label>Reference Note<input name="reference_note" placeholder="Purchase receipt, issue note, cycle count"></label>
+            <label>Created By<input name="created_by" value="Sultan Aljobran"></label>
+            <div class="modal-actions">
+                <button class="btn secondary" type="button" onclick="closeTransactionModal()">Cancel</button>
+                <button class="btn primary" type="submit">Record Transaction</button>
+            </div>
+        </form>
+    </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openTransactionModal() {
+    document.getElementById("transactionModal").classList.add("open");
+}
+
+function closeTransactionModal() {
+    document.getElementById("transactionModal").classList.remove("open");
+}
+</script>
+{% endblock %}
