@@ -6,7 +6,9 @@ Technologies: SQL | SQLite | Python | Flask | Chart.js | Database Design | CRUD 
 
 ## Project Overview
 
-Smart Inventory Management System is a web-based inventory application for a small business. It helps users manage products, suppliers, stock movements, low-stock alerts, and operational inventory reports from one clean Flask dashboard.
+Smart Inventory Management System is a database-backed business application for managing inventory operations in a small business environment. The project demonstrates how an information system can support day-to-day workflows such as product maintenance, supplier management, stock transaction processing, low-stock monitoring, SQL reporting, and operational dashboard views.
+
+This project is designed for entry-level IT Applications, Systems Analysis, Database Systems, and Technical Reporting roles. It shows practical skills in CRUD application development, relational database design, business rules, SQL-backed reporting, and user-facing analytics.
 
 ## Business Problem
 
@@ -20,8 +22,20 @@ Small businesses often track inventory with disconnected spreadsheets, which mak
 - Automatic current stock updates after each stock transaction.
 - Negative inventory prevention.
 - Low-stock alerts based on reorder levels.
-- CSV report exports for inventory, low stock, suppliers, and stock movement.
+- CSV and Excel report exports for inventory, low stock, suppliers, and stock movement.
 - SQL analysis scripts for command-line reporting.
+
+## Relevance to IT Applications
+
+This project represents a practical business application rather than only a visual dashboard. It connects user workflows, database records, business rules, and reporting outputs in one working system.
+
+- Business application workflow: users can manage master data, record stock activity, review alerts, and export reports.
+- Products and supplier management: products are connected to categories and primary suppliers through relational database keys.
+- Stock transaction processing: IN, OUT, and ADJUSTMENT records update current inventory levels.
+- Low-stock alerts: products at or below reorder level are highlighted for operational follow-up.
+- SQL-backed reporting: reports are generated from SQL queries over normalized tables.
+- Operational dashboard views: KPI cards, charts, and tables summarize current inventory status.
+- CSV/Excel export for business users: reports can be downloaded for spreadsheet analysis, sharing, or documentation.
 
 ## Export Formats
 
@@ -75,42 +89,117 @@ The `/dashboard` page includes:
 - `purchase_order_items`
 - `users`
 
+## Database Design
+
+The system uses a normalized SQLite database to support inventory workflows.
+
+- `categories` organizes products into reporting groups.
+- `suppliers` stores vendor contact and status information.
+- `products` stores SKU, pricing, reorder level, current stock, category, and supplier data.
+- `stock_transactions` records inventory movement and supports stock history reporting.
+- `purchase_orders` and `purchase_order_items` model planned purchasing workflows.
+- `users` represents application roles for future access control.
+
+Together, these tables support product setup, supplier tracking, stock movement processing, low-stock monitoring, purchase planning, and operational reporting.
+
+## Systems Analysis Notes
+
+### Sample Functional Requirements
+
+- The system shall allow users to add, edit, search, and delete product records.
+- The system shall allow users to manage supplier records and supplier status.
+- The system shall record stock IN, OUT, and ADJUSTMENT transactions.
+- The system shall automatically update product current stock after a transaction.
+- The system shall display low-stock products when current stock is less than or equal to reorder level.
+- The system shall provide dashboard KPIs, charts, and operational tables.
+- The system shall export reports in CSV and Excel formats.
+
+### Sample Non-Functional Requirements
+
+- The application should be easy to run locally using Python, Flask, and SQLite.
+- The database should enforce key business rules such as unique SKUs and non-negative stock.
+- The user interface should be clear, responsive, and suitable for business users.
+- Reports should be readable, downloadable, and useful for operational decision-making.
+- The project should remain clean and GitHub-ready, excluding generated database files.
+
+### User Roles or User Types
+
+- Admin: manages system data and reviews reports.
+- Inventory Manager: monitors stock levels, records transactions, and reviews low-stock alerts.
+- Staff: views product data and records routine stock movement activity.
+
+### Main Business Rules
+
+- Product SKU must be unique.
+- Product stock cannot be negative.
+- Low-stock items are products where `current_stock <= reorder_level`.
+- Stock IN increases inventory.
+- Stock OUT decreases inventory.
+- ADJUSTMENT can increase or decrease inventory.
+- Each product belongs to one category.
+- Each product has one primary supplier.
+- Purchase orders can include many products.
+
 ## ERD
 
 See [docs/erd.md](docs/erd.md) for the text-based ERD and relationship details.
 
 ## How to Run
 
-1. Create and activate a virtual environment.
+1. Create a virtual environment.
 
 ```bash
 python -m venv venv
+```
+
+2. Activate the virtual environment.
+
+Windows:
+
+```bash
 venv\Scripts\activate
 ```
 
-2. Install dependencies.
+macOS/Linux:
+
+```bash
+source venv/bin/activate
+```
+
+3. Install requirements.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Create the local SQLite database.
+4. Create the local SQLite database.
 
 ```bash
 python scripts/create_database.py
 ```
 
-4. Start the Flask application.
+5. Run the Flask application.
 
 ```bash
 python app.py
 ```
 
-5. Open the dashboard.
+6. Open the dashboard.
 
 ```text
 http://127.0.0.1:5000/dashboard
 ```
+
+## Basic Verification
+
+After setup, use these checks to confirm the system is working:
+
+- Run `python scripts/create_database.py` and confirm `database/inventory.db` is created locally.
+- Open `/dashboard` and confirm KPI cards, charts, and tables load.
+- Open `/products` and confirm product CRUD actions work.
+- Open `/transactions` and record a stock IN or OUT transaction, then confirm the product current stock changes.
+- Confirm low-stock products appear when current stock is less than or equal to reorder level.
+- Open `/reports` and confirm CSV and Excel downloads work.
 
 ## Project Structure
 
